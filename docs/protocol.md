@@ -1,0 +1,96 @@
+# Experiment protocol & metric definitions
+
+## Paired execution
+
+Every experiment runs the same task set under two *conditions*:
+
+- **baseline** — the current catalog `C₀` (pass-through overlay, identity
+  mutation spec)
+- **candidate** — the evolved catalog `C₁ = overlay(C₀, Δ)` where `Δ` is a
+  `MutationSpec`
+
+Both conditions use the same runner configuration (model, temperature,
+system prompt), the same task prompts, and a **fresh backend state per
+attempt** so outcomes are reproducible and never leak across tasks.
+
+Repetitions: CI mode uses `repetitions = 1` with `temperature = 0`;
+research mode uses `repetitions ≥ 3` and reports uncertainty.
+
+## Confusion table and rates
+
+Each (task, repetition) pair falls into exactly one cell:
+
+```
+                 candidate
+              pass      fail
+    baseline ┌─────────┬─────────┐
+    pass     │    a    │    b    │   b = regressions
+    fail     │    c    │    d    │   c = improvements
+              └─────────┴─────────┘
+```
+
+- **Regression Rate** `RR = b / (a + b)` — of the tasks the baseline solved,
+  the share the candidate breaks. This is the primary gate metric.
+- **Improvement Rate** `IR = c / (c + d)` — evolution can also help.
+
+## Significance and uncertainty
+
+- **Exact McNemar** on the discordant counts `(b, c)`:
+  `p = 2 · Σ_{i≤min(b,c)} C(n, i) / 2ⁿ` with `n = b + c`.
+- **Bootstrap CI for RR** — percentile bootstrap over task-level resampling
+  (clustered by task id so repetitions of one task stay together), default
+  2000 resamples.
+
+## Tool displacement (interference edges)
+
+For each regression pair, find the first trajectory step where baseline and
+candidate differ; over the prefixes up to that step:
+
+```
+gained = tools(candidate) − tools(baseline)
+lost   = tools(baseline) − tools(candidate)
+edge   gained → lost, weight = N(gained, lost | regression) / N(lost | baseline success)
+```
+
+The weight reads as "the share of the old tool's successful usage that the
+new tool displaced" — the edge weight of the interference graph.
+
+## Counterfactual attribution
+
+For each change `δ ∈ Δ`:
+
+```
+Recovery(δ) = Perf(C₁ − δ) − Perf(C₁)
+NRS(δ)      = Recovery(δ) / (Perf(C₀) − Perf(C₁))
+```
+
+`Perf` is the success rate over **regression tasks only** (re-run from
+scratch with fresh state). `NRS ∈ [0, 1]` reads as "fraction of the observed
+regression recovered by reverting this single change". With multiple changes,
+**ddmin** (Zeller-style delta debugging) finds a 1-minimal subset `Δ*` that
+still reproduces the regression, using real experiments as the predicate.
+
+**Honesty note.** This is *experimental attribution* under a paired
+intervention protocol — strong evidence, but not statistical causal
+identification. LLM rollouts are stochastic; pin what you can, repeat what
+you cannot, and report the CIs.
+
+## Compatibility gate
+
+```
+compatibility:
+  max_regression_rate: 0.02      # RR must be ≤ this
+```
+
+Verdicts come from the primitive metrics directly. There is intentionally
+**no aggregate score**.
+
+## Planned: compatibility envelope
+
+With several models × runtimes × catalog policies, the envelope is
+
+```
+E = { (m, r, c) : RR(m, r, c) < ε }
+```
+
+i.e. "compatible" is a region in configuration space, not a boolean.
