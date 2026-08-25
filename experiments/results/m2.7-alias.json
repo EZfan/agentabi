@@ -1,0 +1,80 @@
+{
+  "model": "m2.7",
+  "endpoint": "http://127.0.0.1:13456/v1",
+  "candidate": "alias",
+  "repetitions": 1,
+  "temperature": 0.0,
+  "baseline_success": 8,
+  "baseline_total": 12,
+  "candidate_success": 6,
+  "confusion": {
+    "stable_success": 5,
+    "regression": 3,
+    "improvement": 1,
+    "stable_failure": 3
+  },
+  "regression_rate": 0.375,
+  "mcnemar_p": 0.625,
+  "rr_ci95": [
+    0.0,
+    0.7143
+  ],
+  "displacement": [],
+  "failures": {
+    "baseline": [
+      "email-02",
+      "email-03",
+      "email-04",
+      "name-03"
+    ],
+    "candidate": [
+      [
+        "email-02",
+        "max_tool_steps_exceeded"
+      ],
+      [
+        "email-03",
+        "max_tool_steps_exceeded"
+      ],
+      [
+        "email-05",
+        "max_tool_steps_exceeded"
+      ],
+      [
+        "email-06",
+        "max_tool_steps_exceeded"
+      ],
+      [
+        "name-01",
+        "max_tool_steps_exceeded"
+      ],
+      [
+        "name-03",
+        "max_tool_steps_exceeded"
+      ]
+    ]
+  },
+  "elapsed_s": 311.6,
+  "attribution": [
+    {
+      "mutation": {
+        "kind": "alias_addition",
+        "target": null,
+        "source": "search_customer",
+        "name": "lookup_customer",
+        "description": "Look up customer information.",
+        "params": [
+          {
+            "param": "email",
+            "kind": "hide",
+            "new_name": null,
+            "description": null,
+            "default": null
+          }
+        ]
+      },
+      "nrs": 0.3333,
+      "counterfactual_perf": 0.3333333333333333
+    }
+  ]
+}

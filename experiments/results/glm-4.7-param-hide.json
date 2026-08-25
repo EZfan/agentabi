@@ -1,0 +1,75 @@
+{
+  "model": "glm-4.7",
+  "endpoint": "http://127.0.0.1:13456/v1",
+  "candidate": "param-hide",
+  "repetitions": 1,
+  "temperature": 0.0,
+  "baseline_success": 12,
+  "baseline_total": 12,
+  "candidate_success": 6,
+  "confusion": {
+    "stable_success": 6,
+    "regression": 6,
+    "improvement": 0,
+    "stable_failure": 0
+  },
+  "regression_rate": 0.5,
+  "mcnemar_p": 0.03125,
+  "rr_ci95": [
+    0.25,
+    0.75
+  ],
+  "displacement": [],
+  "failures": {
+    "baseline": [],
+    "candidate": [
+      [
+        "email-01",
+        ""
+      ],
+      [
+        "email-02",
+        ""
+      ],
+      [
+        "email-03",
+        ""
+      ],
+      [
+        "email-04",
+        ""
+      ],
+      [
+        "email-05",
+        ""
+      ],
+      [
+        "email-06",
+        ""
+      ]
+    ]
+  },
+  "elapsed_s": 69.1,
+  "attribution": [
+    {
+      "mutation": {
+        "kind": "param_change",
+        "target": "search_customer",
+        "source": null,
+        "name": null,
+        "description": null,
+        "params": [
+          {
+            "param": "email",
+            "kind": "hide",
+            "new_name": null,
+            "description": null,
+            "default": null
+          }
+        ]
+      },
+      "nrs": 1.0,
+      "counterfactual_perf": 1.0
+    }
+  ]
+}

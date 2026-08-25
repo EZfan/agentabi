@@ -1,0 +1,28 @@
+{
+  "model": "qwen2.5:32b-instruct-q8_0",
+  "endpoint": "http://127.0.0.1:11434/v1",
+  "candidate": "alias",
+  "repetitions": 1,
+  "temperature": 0.0,
+  "baseline_success": 12,
+  "baseline_total": 12,
+  "candidate_success": 12,
+  "confusion": {
+    "stable_success": 12,
+    "regression": 0,
+    "improvement": 0,
+    "stable_failure": 0
+  },
+  "regression_rate": 0.0,
+  "mcnemar_p": 1.0,
+  "rr_ci95": [
+    0.0,
+    0.0
+  ],
+  "displacement": [],
+  "failures": {
+    "baseline": [],
+    "candidate": []
+  },
+  "elapsed_s": 231.9
+}

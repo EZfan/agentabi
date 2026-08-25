@@ -166,11 +166,17 @@ src/agentabi/
 
 ## Status
 
-v0.1 — behavioral diff working end-to-end on the deterministic track.
+v0.1 — behavioral diff working end-to-end; **Week-1 GO/NO-GO passed on real
+LLM runners** (see [docs/week1-results.md](docs/week1-results.md)): adding a
+functionally-identical alias to GLM-4.7's action space causes a significant
+regression (RR 22.2%, McNemar p = 0.0078, NRS = 1.0), while Qwen2.5-32B is
+robust to the alias but breaks under parameter hiding (RR 41.7%) —
+compatibility is a property of (model, change), not of the change alone.
 
 | Milestone | Contents | Status |
 |---|---|---|
 | v0.1 | catalog capture, overlay, paired execution, RR/IR, CRM fixture, scripted + OpenAI runners | ✅ this repo |
+| v0.1+ | Week-1 LLM experiments (GO), experiment CLI | ✅ [results](docs/week1-results.md) |
 | v0.2 | MCP-Atlas external validity, GitHub Action, interference graph UI | planned |
 | v0.3 | repair (namespace / progressive disclosure / description), compatibility envelope | planned |
 | v0.4 | Agent-Diff sandbox, more runtimes (MAF, LangGraph) | planned |

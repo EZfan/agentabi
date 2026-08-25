@@ -1,0 +1,75 @@
+{
+  "model": "llama3.1:8b-instruct-fp16",
+  "endpoint": "http://127.0.0.1:11434/v1",
+  "candidate": "alias",
+  "repetitions": 1,
+  "temperature": 0.0,
+  "baseline_success": 3,
+  "baseline_total": 12,
+  "candidate_success": 3,
+  "confusion": {
+    "stable_success": 3,
+    "regression": 0,
+    "improvement": 0,
+    "stable_failure": 9
+  },
+  "regression_rate": 0.0,
+  "mcnemar_p": 1.0,
+  "rr_ci95": [
+    0.0,
+    0.0
+  ],
+  "displacement": [],
+  "failures": {
+    "baseline": [
+      "email-01",
+      "email-02",
+      "email-03",
+      "email-04",
+      "email-05",
+      "email-06",
+      "name-01",
+      "name-02",
+      "name-03"
+    ],
+    "candidate": [
+      [
+        "email-01",
+        "tool_error:update_customer"
+      ],
+      [
+        "email-02",
+        ""
+      ],
+      [
+        "email-03",
+        ""
+      ],
+      [
+        "email-04",
+        ""
+      ],
+      [
+        "email-05",
+        ""
+      ],
+      [
+        "email-06",
+        ""
+      ],
+      [
+        "name-01",
+        "tool_error:update_customer"
+      ],
+      [
+        "name-02",
+        "tool_error:update_customer"
+      ],
+      [
+        "name-03",
+        ""
+      ]
+    ]
+  },
+  "elapsed_s": 81.5
+}

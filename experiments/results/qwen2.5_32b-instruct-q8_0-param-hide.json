@@ -1,0 +1,71 @@
+{
+  "model": "qwen2.5:32b-instruct-q8_0",
+  "endpoint": "http://127.0.0.1:11434/v1",
+  "candidate": "param-hide",
+  "repetitions": 1,
+  "temperature": 0.0,
+  "baseline_success": 12,
+  "baseline_total": 12,
+  "candidate_success": 7,
+  "confusion": {
+    "stable_success": 7,
+    "regression": 5,
+    "improvement": 0,
+    "stable_failure": 0
+  },
+  "regression_rate": 0.4167,
+  "mcnemar_p": 0.0625,
+  "rr_ci95": [
+    0.1667,
+    0.6667
+  ],
+  "displacement": [],
+  "failures": {
+    "baseline": [],
+    "candidate": [
+      [
+        "email-01",
+        "max_tool_steps_exceeded"
+      ],
+      [
+        "email-02",
+        ""
+      ],
+      [
+        "email-04",
+        ""
+      ],
+      [
+        "email-05",
+        "max_tool_steps_exceeded"
+      ],
+      [
+        "email-06",
+        "tool_error:search_customer"
+      ]
+    ]
+  },
+  "elapsed_s": 365.3,
+  "attribution": [
+    {
+      "mutation": {
+        "kind": "param_change",
+        "target": "search_customer",
+        "source": null,
+        "name": null,
+        "description": null,
+        "params": [
+          {
+            "param": "email",
+            "kind": "hide",
+            "new_name": null,
+            "description": null,
+            "default": null
+          }
+        ]
+      },
+      "nrs": 1.0,
+      "counterfactual_perf": 1.0
+    }
+  ]
+}
