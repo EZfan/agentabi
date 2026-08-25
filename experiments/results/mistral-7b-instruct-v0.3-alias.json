@@ -1,0 +1,194 @@
+{
+  "model": "mistral-7b-instruct-v0.3",
+  "endpoint": "http://127.0.0.1:8100/v1",
+  "candidate": "alias",
+  "repetitions": 3,
+  "temperature": 0.0,
+  "baseline_success": 6,
+  "baseline_total": 36,
+  "candidate_success": 3,
+  "confusion": {
+    "stable_success": 3,
+    "regression": 3,
+    "improvement": 0,
+    "stable_failure": 30
+  },
+  "regression_rate": 0.5,
+  "mcnemar_p": 0.25,
+  "rr_ci95": [
+    0.0,
+    1.0
+  ],
+  "displacement": [],
+  "failures": {
+    "baseline": [
+      "email-01",
+      "email-02",
+      "email-03",
+      "email-04",
+      "email-05",
+      "email-06",
+      "id-01",
+      "name-01",
+      "name-02",
+      "name-03"
+    ],
+    "candidate": [
+      [
+        "create-01",
+        ""
+      ],
+      [
+        "create-01",
+        ""
+      ],
+      [
+        "create-01",
+        ""
+      ],
+      [
+        "email-01",
+        ""
+      ],
+      [
+        "email-01",
+        ""
+      ],
+      [
+        "email-01",
+        ""
+      ],
+      [
+        "email-02",
+        ""
+      ],
+      [
+        "email-02",
+        ""
+      ],
+      [
+        "email-02",
+        ""
+      ],
+      [
+        "email-03",
+        ""
+      ],
+      [
+        "email-03",
+        ""
+      ],
+      [
+        "email-03",
+        ""
+      ],
+      [
+        "email-04",
+        ""
+      ],
+      [
+        "email-04",
+        ""
+      ],
+      [
+        "email-04",
+        ""
+      ],
+      [
+        "email-05",
+        ""
+      ],
+      [
+        "email-05",
+        ""
+      ],
+      [
+        "email-05",
+        ""
+      ],
+      [
+        "email-06",
+        ""
+      ],
+      [
+        "email-06",
+        ""
+      ],
+      [
+        "email-06",
+        ""
+      ],
+      [
+        "id-01",
+        ""
+      ],
+      [
+        "id-01",
+        ""
+      ],
+      [
+        "id-01",
+        ""
+      ],
+      [
+        "name-01",
+        ""
+      ],
+      [
+        "name-01",
+        ""
+      ],
+      [
+        "name-01",
+        ""
+      ],
+      [
+        "name-02",
+        ""
+      ],
+      [
+        "name-02",
+        ""
+      ],
+      [
+        "name-02",
+        ""
+      ],
+      [
+        "name-03",
+        ""
+      ],
+      [
+        "name-03",
+        ""
+      ],
+      [
+        "name-03",
+        ""
+      ]
+    ]
+  },
+  "elapsed_s": 157.1,
+  "attribution": [
+    {
+      "mutation": {
+        "kind": "alias_addition",
+        "target": null,
+        "source": "search_customer",
+        "name": "lookup_customer",
+        "description": "Look up customer information.",
+        "params": [
+          {
+            "param": "email",
+            "kind": "hide",
+            "new_name": null,
+            "description": null,
+            "default": null
+          }
+        ]
+      },
+      "nrs": 1.0,
+      "counterfactual_perf": 1.0
+    }
+  ]
+}

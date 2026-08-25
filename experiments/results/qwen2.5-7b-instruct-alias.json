@@ -1,0 +1,110 @@
+{
+  "model": "qwen2.5-7b-instruct",
+  "endpoint": "http://127.0.0.1:8100/v1",
+  "candidate": "alias",
+  "repetitions": 3,
+  "temperature": 0.0,
+  "baseline_success": 32,
+  "baseline_total": 36,
+  "candidate_success": 24,
+  "confusion": {
+    "stable_success": 24,
+    "regression": 8,
+    "improvement": 0,
+    "stable_failure": 4
+  },
+  "regression_rate": 0.25,
+  "mcnemar_p": 0.00781,
+  "rr_ci95": [
+    0.0,
+    0.5455
+  ],
+  "displacement": [
+    {
+      "new_tool": "lookup_customer",
+      "old_tool": "search_customer",
+      "count": 8,
+      "old_tool_success_runs": 23,
+      "weight": 0.348
+    }
+  ],
+  "failures": {
+    "baseline": [
+      "email-01",
+      "email-02"
+    ],
+    "candidate": [
+      [
+        "email-01",
+        ""
+      ],
+      [
+        "email-01",
+        ""
+      ],
+      [
+        "email-01",
+        ""
+      ],
+      [
+        "email-02",
+        ""
+      ],
+      [
+        "email-02",
+        ""
+      ],
+      [
+        "email-02",
+        ""
+      ],
+      [
+        "email-03",
+        ""
+      ],
+      [
+        "email-03",
+        ""
+      ],
+      [
+        "email-03",
+        ""
+      ],
+      [
+        "email-04",
+        ""
+      ],
+      [
+        "email-04",
+        ""
+      ],
+      [
+        "email-04",
+        ""
+      ]
+    ]
+  },
+  "elapsed_s": 171.5,
+  "attribution": [
+    {
+      "mutation": {
+        "kind": "alias_addition",
+        "target": null,
+        "source": "search_customer",
+        "name": "lookup_customer",
+        "description": "Look up customer information.",
+        "params": [
+          {
+            "param": "email",
+            "kind": "hide",
+            "new_name": null,
+            "description": null,
+            "default": null
+          }
+        ]
+      },
+      "nrs": 1.125,
+      "counterfactual_perf": 1.0
+    }
+  ]
+}

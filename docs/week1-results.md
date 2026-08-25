@@ -30,6 +30,27 @@ completely when the alias is removed (NRS = 1.0).
 | Qwen2.5-32B (k=1) | param-hide(email) | 12/12 | 7/12 | 41.7% | 0.0625 | 1.00 |
 | Llama3.1-8B (k=1) | alias | 3/12 | 3/12 | — (below competence floor) | — | — |
 
+### vLLM local track (fully self-contained, seed pinned)
+
+Same protocol against `vllm serve` (vLLM 0.11.0, seed 0, bf16, local
+weights) — no external API in the loop at all:
+
+| Model | Candidate | Baseline | Candidate | RR | McNemar p | NRS |
+|---|---|---|---|---|---|---|
+| Qwen2.5-7B-Instruct (k=3) | alias +hide(email) | 32/36 | 24/36 | **25.0%** | **0.0078** | 1.125 |
+| Qwen2.5-7B-Instruct (k=1) | param-hide(email) | 11/12 | 6/12 | 45.5% | 0.0625 | 1.00 |
+| Llama-3.1-8B-Instruct (k=3) | alias | 9/36 | 9/36 | — (below competence floor) | — | — |
+| Mistral-7B-Instruct-v0.3 (k=3) | alias | 6/36 | 3/36 | — (below competence floor) | — | — |
+
+Reproduce locally:
+
+```bash
+vllm serve <path/to/Qwen2.5-7B-Instruct> --served-model-name qwen2.5-7b-instruct \
+  --port 8100 --enable-auto-tool-choice --tool-call-parser hermes
+python experiments/week1_llm.py --model qwen2.5-7b-instruct \
+  --endpoint http://127.0.0.1:8100/v1 --api-key none --candidate alias --reps 3
+```
+
 ## Findings
 
 1. **The core hypothesis holds on real models.** `C ⊂ C′ ⇏ Perf(C′) ≥ Perf(C)`.
@@ -37,18 +58,27 @@ completely when the alias is removed (NRS = 1.0).
    `lookup_customer` (forwards to `search_customer`, hides the `email`
    parameter, backend byte-identical) regresses 8/36 attempts. Significance
    p = 0.0078; reverting the single change recovers 100% of regressions.
+1b. **It reproduces fully locally.** Qwen2.5-7B-Instruct on vLLM with a
+   pinned seed shows the same effect (RR 25%, p = 0.0078) with zero external
+   dependencies — fixture, overlay, and model all on one box. NRS = 1.125
+   (over-recovery) also demonstrates that T = 0 + seed does not make vLLM
+   bit-deterministic across server states; AgentABI's paired protocol
+   absorbs this rather than hiding it.
 2. **Compatibility is a property of (model, change), not of the change.**
    Qwen2.5-32B is fully robust to the alias (it keeps calling
    `search_customer` with the email filter) yet loses 41.7% under
-   param-hide. GLM-4.7 is sensitive to both. This is the compatibility
-   envelope thesis in miniature.
+   param-hide. GLM-4.7 and Qwen2.5-7B are sensitive to both. This is the
+   compatibility envelope thesis in miniature.
 3. **Attribution separates signal from noise.** MiniMax-M2.7 shows RR = 37.5%
    but NRS = 0.33 — the model is non-deterministic at T = 0, and only a
    third of regressions are attributable to the catalog change. AgentABI's
    counterfactual step distinguishes this from GLM's clean NRS = 1.0.
-4. **There is a competence floor.** Llama3.1-8B solves 3/12 in the
-   *baseline*; regression rates are meaningless below it. Fixture
-   difficulty must be calibrated per model tier.
+4. **There is a competence floor, and it is parser-dependent.** On this
+   fixture only Qwen (7B and 32B) and GLM-4.7 clear the floor; Llama-3.1-8B
+   and Mistral-7B solve ≤ 25% of the *baseline* (both via their strict
+   native tool parsers; Llama's `llama3_json` rejects multi-call turns).
+   Regression rates are meaningless below the floor — fixture difficulty
+   must be calibrated per model tier.
 5. **Mild description drift (k=1) does not move a strong model.** "Search
    customer accounts." vs the original description: no effect on GLM-4.7.
    More adversarial rewrites or higher k are needed before claiming

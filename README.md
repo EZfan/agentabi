@@ -168,10 +168,11 @@ src/agentabi/
 
 v0.1 — behavioral diff working end-to-end; **Week-1 GO/NO-GO passed on real
 LLM runners** (see [docs/week1-results.md](docs/week1-results.md)): adding a
-functionally-identical alias to GLM-4.7's action space causes a significant
-regression (RR 22.2%, McNemar p = 0.0078, NRS = 1.0), while Qwen2.5-32B is
-robust to the alias but breaks under parameter hiding (RR 41.7%) —
-compatibility is a property of (model, change), not of the change alone.
+functionally-identical alias regresses GLM-4.7 (RR 22.2%, McNemar p = 0.0078,
+NRS = 1.0) **and reproduces fully locally on Qwen2.5-7B via vLLM with a pinned
+seed** (RR 25%, p = 0.0078), while Qwen2.5-32B is robust to the alias but
+breaks under parameter hiding (RR 41.7%) — compatibility is a property of
+(model, change), not of the change alone.
 
 | Milestone | Contents | Status |
 |---|---|---|

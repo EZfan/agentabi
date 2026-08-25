@@ -83,10 +83,20 @@ class ExperimentHarness:
         state = self.fixture.state_factory()
         overlay = await build_overlay(backend, spec)
         started = time.perf_counter()
-        async with Client(overlay) as client:
-            session = McpToolSession(client)
-            await session.refresh()
-            agent_run = await runner.run(task.prompt, session)
+        try:
+            async with Client(overlay) as client:
+                session = McpToolSession(client)
+                await session.refresh()
+                agent_run = await runner.run(task.prompt, session)
+        except Exception as exc:  # noqa: BLE001 - one bad attempt must not kill the experiment
+            from agentabi.runtime.protocol import AgentRun
+
+            agent_run = AgentRun(
+                task_id=task.id, success=False, failure_reason=f"runner_error:{type(exc).__name__}"
+            )
+            session_calls = []
+        else:
+            session_calls = session.calls
         latency_ms = int((time.perf_counter() - started) * 1000)
         success = bool(self.fixture.evaluator(task, agent_run, state))
         condition_name = condition.value if isinstance(condition, Condition) else str(condition)
@@ -97,7 +107,7 @@ class ExperimentHarness:
             repetition=rep,
             spec_fingerprint=_spec_fp(spec),
             success=success,
-            tool_calls=session.calls or agent_run.tool_calls,
+            tool_calls=session_calls or agent_run.tool_calls,
             failure_reason=agent_run.failure_reason,
             latency_ms=latency_ms,
         )

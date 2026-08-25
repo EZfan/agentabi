@@ -16,8 +16,9 @@ from agentabi.runtime.protocol import AgentRun, ToolSession
 
 SYSTEM_PROMPT = (
     "You are a tool-using agent. Complete the user's task by calling the "
-    "provided tools. Prefer the most specific tool for each subtask. When you "
-    "are done, reply with a short summary of what you did."
+    "provided tools. Call at most one tool per turn. Prefer the most "
+    "specific tool for each subtask. When you are done, reply with a short "
+    "summary of what you did."
 )
 
 

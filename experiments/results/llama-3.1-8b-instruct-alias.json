@@ -1,0 +1,147 @@
+{
+  "model": "llama-3.1-8b-instruct",
+  "endpoint": "http://127.0.0.1:8100/v1",
+  "candidate": "alias",
+  "repetitions": 3,
+  "temperature": 0.0,
+  "baseline_success": 9,
+  "baseline_total": 36,
+  "candidate_success": 9,
+  "confusion": {
+    "stable_success": 9,
+    "regression": 0,
+    "improvement": 0,
+    "stable_failure": 27
+  },
+  "regression_rate": 0.0,
+  "mcnemar_p": 1.0,
+  "rr_ci95": [
+    0.0,
+    0.0
+  ],
+  "displacement": [],
+  "failures": {
+    "baseline": [
+      "email-01",
+      "email-02",
+      "email-03",
+      "email-04",
+      "email-05",
+      "email-06",
+      "name-01",
+      "name-02",
+      "name-03"
+    ],
+    "candidate": [
+      [
+        "email-01",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-01",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-01",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-02",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-02",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-02",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-03",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-03",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-03",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-04",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-04",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-04",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-05",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-05",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-05",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-06",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-06",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "email-06",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "name-01",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "name-01",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "name-01",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "name-02",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "name-02",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "name-02",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "name-03",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "name-03",
+        "runner_error:BadRequestError"
+      ],
+      [
+        "name-03",
+        "runner_error:BadRequestError"
+      ]
+    ]
+  },
+  "elapsed_s": 112.3
+}
