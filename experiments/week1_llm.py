@@ -75,6 +75,7 @@ async def run_experiment(
     candidate_name: str,
     reps: int,
     temperature: float,
+    with_repair: bool = False,
 ) -> dict:
     harness = crm_harness()
     harness.runner_factory = llm_runner_factory(model, endpoint, api_key, temperature)
@@ -129,6 +130,23 @@ async def run_experiment(
             }
             for r in report.ranked
         ]
+        if with_repair:
+            from agentabi.repair.verify import verify_repairs
+
+            repairs = await verify_repairs(
+                harness, baseline=baseline, candidate_spec=candidate_spec,
+                candidate=candidate, repetitions=reps,
+            )
+            result["repairs"] = [
+                {
+                    "repair": r.repair.model_dump(mode="json"),
+                    "repaired_perf": r.repaired_perf,
+                    "recovered_share": r.recovered_share,
+                    "side_effect_failures": r.side_effect_failures,
+                    "accepted": r.accepted,
+                }
+                for r in repairs
+            ]
     return result
 
 
@@ -143,11 +161,14 @@ async def main() -> None:
     parser.add_argument("--candidate", default="alias", choices=sorted(CANDIDATES))
     parser.add_argument("--reps", type=int, default=1)
     parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--repair", action="store_true",
+                        help="also verify deterministic repairs (quarantine/namespace/description)")
     args = parser.parse_args()
 
     print(f"== {args.model} vs {args.candidate} (reps={args.reps}, T={args.temperature})")
     result = await run_experiment(
-        args.model, args.endpoint, args.api_key, args.candidate, args.reps, args.temperature
+        args.model, args.endpoint, args.api_key, args.candidate, args.reps,
+        args.temperature, with_repair=args.repair,
     )
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -167,6 +188,11 @@ async def main() -> None:
     for a in result.get("attribution", []):
         m = a["mutation"]
         print(f"attribution: {m['kind']}:{m.get('name') or m.get('target')} NRS={a['nrs']}")
+    for r in result.get("repairs", []):
+        rp = r["repair"]
+        print(f"repair: {rp['kind']}:{rp['target']} recovered={r['recovered_share']:.0%} "
+              f"side_effects={r['side_effect_failures'] or 'none'} "
+              f"{'ACCEPT' if r['accepted'] else 'REJECT'}")
     print(f"results written to {out} ({result['elapsed_s']}s)")
 
 

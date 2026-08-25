@@ -27,3 +27,16 @@ jobs:
           agentabi demo --candidate alias
           agentabi demo --candidate removal
           agentabi demo --candidate param-hide
+
+  dogfood-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Behavioral compatibility gate (dogfood our own action)
+        # threshold set above the fixture's known RR so the gate passes here;
+        # real projects set it to their actual tolerance (e.g. 0.02)
+        uses: ./
+        with:
+          candidate: alias
+          max-regression-rate: "0.6"
+          repair: "true"

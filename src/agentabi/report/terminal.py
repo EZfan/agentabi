@@ -22,6 +22,7 @@ def render_report(
     baseline_runs: list[RunResult] | None = None,
     candidate_runs: list[RunResult] | None = None,
     max_regression_rate: float = 0.02,
+    repair_reports: list | None = None,
     console: Console | None = None,
 ) -> None:
     console = console or Console()
@@ -104,3 +105,21 @@ def render_report(
                     style="yellow",
                 )
             )
+
+    if repair_reports:
+        rt = Table(title="Repair verification (re-execute regression tasks)", box=None)
+        rt.add_column("repair", style="cyan")
+        rt.add_column("repaired perf", justify="right")
+        rt.add_column("recovered", justify="right")
+        rt.add_column("side effects", justify="right")
+        rt.add_column("verdict")
+        for r in repair_reports:
+            verdict = "ACCEPT" if r.accepted else "REJECT"
+            rt.add_row(
+                r.repair.display_name(),
+                f"{r.repaired_perf:.1%}",
+                f"{r.recovered_share:.0%}",
+                ", ".join(r.side_effect_failures) or "none",
+                f"[green]{verdict}[/green]" if r.accepted else f"[red]{verdict}[/red]",
+            )
+        console.print(rt)

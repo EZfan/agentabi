@@ -31,7 +31,10 @@ exactly those questions:
 3. **Counterfactual blame** — for each regression, re-run the candidate
    *minus one change at a time* (and via delta debugging) to compute a
    normalized recovery score per change.
-4. **Compatibility gate** — a pass/fail verdict from explainable primitive
+4. **Repair verification** — propose deterministic interventions
+   (quarantine / namespace / description disambiguation) and *accept them
+   only if re-execution recovers regressions without side effects*.
+5. **Compatibility gate** — a pass/fail verdict from explainable primitive
    metrics (regression rate, McNemar p-value, displacement share), not a
    mystery aggregate score.
 
@@ -48,6 +51,17 @@ The core empirical claim it operationalizes:
 pip install -e ".[dev]"
 agentabi demo                       # full protocol on the built-in CRM fixture
 agentabi demo --candidate removal   # try param-hide / removal / description-drift
+agentabi demo --repair --strict     # + repair verification; exit 1 on gate FAIL
+```
+
+Use as a GitHub Action (behavioral compatibility gate on your MCP PRs):
+
+```yaml
+- uses: EZfan/agentabi@main
+  with:
+    candidate: alias
+    max-regression-rate: "0.02"
+    repair: "true"
 ```
 
 Sample output (deterministic, no API key needed):
@@ -178,8 +192,10 @@ breaks under parameter hiding (RR 41.7%) — compatibility is a property of
 |---|---|---|
 | v0.1 | catalog capture, overlay, paired execution, RR/IR, CRM fixture, scripted + OpenAI runners | ✅ this repo |
 | v0.1+ | Week-1 LLM experiments (GO), experiment CLI | ✅ [results](docs/week1-results.md) |
-| v0.2 | MCP-Atlas external validity, GitHub Action, interference graph UI | planned |
-| v0.3 | repair (namespace / progressive disclosure / description), compatibility envelope | planned |
+| v0.2 | GitHub Action (`action.yml`, `--strict` gate), repair verification CLI | ✅ |
+| v0.2+ | repair engine: quarantine / namespace / description + empirical acceptance | ✅ [protocol](docs/protocol.md#repair-verification) |
+| v0.2.x | MCP-Atlas external validity, interference graph UI, envelope UI | planned |
+| v0.3 | progressive disclosure, LLM-proposed repairs, compatibility envelope export | planned |
 | v0.4 | Agent-Diff sandbox, more runtimes (MAF, LangGraph) | planned |
 
 See [docs/protocol.md](docs/protocol.md) for metric definitions and

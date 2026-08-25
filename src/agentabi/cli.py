@@ -20,6 +20,7 @@ from agentabi.fixtures.crm import (
     param_hide_candidate,
     removal_candidate,
 )
+from agentabi.metrics.regression import regression_rate
 from agentabi.overlay.mutations import MutationSpec
 from agentabi.report.markdown import render_markdown
 from agentabi.report.terminal import render_report
@@ -41,7 +42,7 @@ CANDIDATES = {
 
 
 async def _run_demo(
-    candidate_name: str, max_regression_rate: float, with_ddmin: bool
+    candidate_name: str, max_regression_rate: float, with_ddmin: bool, with_repair: bool
 ):
     harness = crm_harness()
     candidate_spec = CANDIDATES[candidate_name]()
@@ -62,6 +63,7 @@ async def _run_demo(
     changes = diff_catalogs(baseline_catalog, candidate_catalog)
 
     attribution = None
+    repair_reports = None
     from agentabi.metrics.regression import pair_runs
 
     pairs = pair_runs(baseline, candidate)
@@ -83,8 +85,17 @@ async def _run_demo(
                 f"[dim]ddmin: 1-minimal reproducing subset = "
                 f"{[f'{m.kind.value}:{m.name or m.target or m.source}' for m in minimal]}[/dim]"
             )
+        if with_repair:
+            from agentabi.repair.verify import verify_repairs
 
-    return changes, pairs, attribution, baseline, candidate, candidate_spec
+            repair_reports = await verify_repairs(
+                harness,
+                baseline=baseline,
+                candidate_spec=candidate_spec,
+                candidate=candidate,
+            )
+
+    return changes, pairs, attribution, baseline, candidate, candidate_spec, repair_reports
 
 
 @app.command()
@@ -94,6 +105,10 @@ def demo(
     ),
     max_regression_rate: float = typer.Option(0.02, help="Compatibility gate threshold"),
     ddmin: bool = typer.Option(False, help="Also run delta debugging attribution"),
+    repair: bool = typer.Option(False, help="Also verify deterministic repairs"),
+    strict: bool = typer.Option(
+        False, help="Exit non-zero when the compatibility gate fails (for CI)"
+    ),
     markdown: Path | None = typer.Option(
         None, help="Write a markdown report to this path"
     ),
@@ -102,8 +117,8 @@ def demo(
     if candidate not in CANDIDATES:
         typer.secho(f"unknown candidate '{candidate}'", fg="red", err=True)
         raise typer.Exit(2)
-    changes, pairs, attribution, baseline, cand, cand_spec = asyncio.run(
-        _run_demo(candidate, max_regression_rate, ddmin)
+    changes, pairs, attribution, baseline, cand, cand_spec, repair_reports = asyncio.run(
+        _run_demo(candidate, max_regression_rate, ddmin, repair)
     )
     render_report(
         changes=changes,
@@ -112,6 +127,7 @@ def demo(
         baseline_runs=baseline,
         candidate_runs=cand,
         max_regression_rate=max_regression_rate,
+        repair_reports=repair_reports,
     )
     if markdown:
         md = render_markdown(
@@ -123,6 +139,8 @@ def demo(
         )
         markdown.write_text(md)
         console.print(f"[dim]markdown report written to {markdown}[/dim]")
+    if strict and regression_rate(pairs) > max_regression_rate:
+        raise typer.Exit(1)
 
 
 @app.command()

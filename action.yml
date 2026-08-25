@@ -1,0 +1,50 @@
+name: "AgentABI behavioral compatibility gate"
+description: >
+  Detect agent-behavior regressions caused by MCP toolchain changes: capture
+  the tool catalog, run paired baseline/candidate experiments, report the
+  regression rate with counterfactual attribution, and fail the job when the
+  compatibility gate is violated.
+branding:
+  icon: "shield"
+  color: "purple"
+
+inputs:
+  candidate:
+    description: "Built-in demo scenario (alias | param-hide | removal | description-drift)"
+    required: false
+    default: "alias"
+  max-regression-rate:
+    description: "Compatibility gate threshold for the regression rate (0..1)"
+    required: false
+    default: "0.02"
+  repair:
+    description: "Also verify deterministic repairs (quarantine/namespace/description)"
+    required: false
+    default: "false"
+  artifact:
+    description: "Path for the markdown report artifact (empty to skip)"
+    required: false
+    default: "agentabi-report.md"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install AgentABI
+      shell: bash
+      run: python -m pip install --quiet "$GITHUB_ACTION_PATH"
+    - name: Run behavioral compatibility gate
+      shell: bash
+      run: |
+        ARGS=(demo --candidate "${{ inputs.candidate }}"
+              --max-regression-rate "${{ inputs.max-regression-rate }}"
+              --strict)
+        if [ "${{ inputs.repair }}" = "true" ]; then ARGS+=(--repair); fi
+        if [ -n "${{ inputs.artifact }}" ]; then ARGS+=(--markdown "${{ inputs.artifact }}"); fi
+        agentabi "${ARGS[@]}"
+    - name: Upload report
+      if: ${{ inputs.artifact != '' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: agentabi-report
+        path: ${{ inputs.artifact }}
+        if-no-files-found: ignore

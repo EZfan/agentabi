@@ -4,34 +4,41 @@
   "candidate": "alias",
   "repetitions": 3,
   "temperature": 0.0,
-  "baseline_success": 32,
+  "baseline_success": 33,
   "baseline_total": 36,
   "candidate_success": 24,
   "confusion": {
     "stable_success": 24,
-    "regression": 8,
+    "regression": 9,
     "improvement": 0,
-    "stable_failure": 4
+    "stable_failure": 3
   },
-  "regression_rate": 0.25,
-  "mcnemar_p": 0.00781,
+  "regression_rate": 0.2727,
+  "mcnemar_p": 0.00391,
   "rr_ci95": [
-    0.0,
-    0.5455
+    0.0571,
+    0.5556
   ],
   "displacement": [
     {
       "new_tool": "lookup_customer",
       "old_tool": "search_customer",
-      "count": 8,
-      "old_tool_success_runs": 23,
-      "weight": 0.348
+      "count": 6,
+      "old_tool_success_runs": 24,
+      "weight": 0.25
+    },
+    {
+      "new_tool": "lookup_customer",
+      "old_tool": "get_customer",
+      "count": 3,
+      "old_tool_success_runs": 7,
+      "weight": 0.429
     }
   ],
   "failures": {
     "baseline": [
-      "email-01",
-      "email-02"
+      "email-03",
+      "email-04"
     ],
     "candidate": [
       [
@@ -84,7 +91,7 @@
       ]
     ]
   },
-  "elapsed_s": 171.5,
+  "elapsed_s": 140.4,
   "attribution": [
     {
       "mutation": {
@@ -103,8 +110,49 @@
           }
         ]
       },
-      "nrs": 1.125,
-      "counterfactual_perf": 1.0
+      "nrs": 1.0,
+      "counterfactual_perf": 0.75
+    }
+  ],
+  "repairs": [
+    {
+      "repair": {
+        "kind": "namespace",
+        "target": "lookup_customer",
+        "prefix": "legacy_",
+        "note": null,
+        "label": ""
+      },
+      "repaired_perf": 1.0,
+      "recovered_share": 1.3333,
+      "side_effect_failures": [],
+      "accepted": true
+    },
+    {
+      "repair": {
+        "kind": "quarantine",
+        "target": "lookup_customer",
+        "prefix": null,
+        "note": null,
+        "label": ""
+      },
+      "repaired_perf": 0.75,
+      "recovered_share": 1.0,
+      "side_effect_failures": [],
+      "accepted": true
+    },
+    {
+      "repair": {
+        "kind": "description_disambiguation",
+        "target": "lookup_customer",
+        "prefix": null,
+        "note": null,
+        "label": ""
+      },
+      "repaired_perf": 0.25,
+      "recovered_share": 0.3333,
+      "side_effect_failures": [],
+      "accepted": true
     }
   ]
 }

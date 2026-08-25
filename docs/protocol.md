@@ -85,6 +85,30 @@ compatibility:
 Verdicts come from the primitive metrics directly. There is intentionally
 **no aggregate score**.
 
+## Repair verification
+
+Repairs are *interventions on the candidate catalog* that try to recover
+regressions without reverting the evolution. v0.1 ships three deterministic
+operators:
+
+- ``quarantine`` — disable the interfering tool
+- ``namespace`` — rename with a discouraging prefix (``legacy_``)
+- ``description_disambiguation`` — append a steering note to its description
+
+A repair is **accepted** only if it passes two empirical checks:
+
+1. *Recovery* — re-running the regression tasks under the repaired catalog
+   closes a positive share of the candidate-vs-baseline gap
+   (``recovered_share``, NRS-style).
+2. *No side effects* — re-running the previously-passing tasks under the
+   repaired catalog breaks none of them (catches over-firing quarantines).
+
+The check is runtime-relative, and this is the point: for the CRM alias
+interference, the scripted resolver accepts only quarantine (namespace and
+description repairs score 0 — it matches names, not semantics), while
+Qwen2.5-7B accepts namespace at 133% recovery (it understands "legacy") and
+description at 33%. Repairs are never assumed — they are re-executed.
+
 ## Planned: compatibility envelope
 
 With several models × runtimes × catalog policies, the envelope is

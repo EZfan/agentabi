@@ -51,6 +51,26 @@ python experiments/week1_llm.py --model qwen2.5-7b-instruct \
   --endpoint http://127.0.0.1:8100/v1 --api-key none --candidate alias --reps 3
 ```
 
+### Repair verification (detect → attribute → repair → verify)
+
+With the repair engine enabled (`--repair`), three deterministic repairs are
+proposed against the alias interference and **verified by re-execution**
+(Qwen2.5-7B on vLLM, k=3, RR 27.3%, p = 0.0039, NRS = 1.0):
+
+| Repair | Scripted runner | Qwen2.5-7B (LLM) | Side effects |
+|---|---|---|---|
+| quarantine (`lookup_customer` off) | **100% recovered, ACCEPT** | **100% recovered, ACCEPT** | none |
+| namespace → `legacy_lookup_customer` | 0% recovered, REJECT | **133% recovered, ACCEPT** | none |
+| description disambiguation (steering note) | 0% recovered, REJECT | 33% recovered, ACCEPT | none |
+
+The same repair menu scores completely differently across runtimes: the
+scripted resolver matches tool *names*, so a namespace prefix changes nothing
+(it even keeps picking the alias) and descriptions are weak signals; the LLM
+reads semantics, so "legacy_" fully demotes the alias (over-recovery beyond
+the baseline gap) and the steering note partially redirects it. Repairs are
+runtime-relative — which is exactly why AgentABI verifies them by
+re-execution instead of trusting the operator's intent.
+
 ## Findings
 
 1. **The core hypothesis holds on real models.** `C ⊂ C′ ⇏ Perf(C′) ≥ Perf(C)`.
