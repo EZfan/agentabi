@@ -18,6 +18,7 @@ from agentabi.fixtures.crm import (
     crm_harness,
     description_drift_candidate,
     param_hide_candidate,
+    pure_alias_candidate,
     removal_candidate,
 )
 from agentabi.metrics.regression import regression_rate
@@ -34,6 +35,7 @@ app = typer.Typer(
 console = Console()
 
 CANDIDATES = {
+    "pure-alias": pure_alias_candidate,
     "alias": alias_candidate,
     "param-hide": param_hide_candidate,
     "removal": removal_candidate,

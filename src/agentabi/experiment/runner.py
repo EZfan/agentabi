@@ -63,8 +63,10 @@ class ExperimentHarness:
         tasks = tasks if tasks is not None else self.fixture.tasks
         results: list[RunResult] = []
         for task in tasks:
-            runner = self.runner_factory(task)
             for rep in range(repetitions):
+                # fresh runner per attempt: agent state (memory, caches) must
+                # not leak across repetitions any more than backend state does
+                runner = self.runner_factory(task)
                 results.append(
                     await self._run_once(task, runner, spec, condition, rep, session_policy)
                 )

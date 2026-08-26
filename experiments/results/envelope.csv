@@ -1,0 +1,15 @@
+model,runtime,candidate,k,baseline_success,baseline_total,regressions,regression_rate,mcnemar_p,rr_ci_lo,rr_ci_hi,verdict,source
+glm-4.7,litellm-api,alias,3,36,36,8,0.2222,0.00781,0.0,0.4722,FAIL,glm-4.7-alias.json
+glm-4.7,litellm-api,description-drift,1,12,12,0,0.0,1.0,0.0,0.0,PASS,glm-4.7-description-drift.json
+glm-4.7,litellm-api,param-hide,1,12,12,6,0.5,0.03125,0.25,0.75,FAIL,glm-4.7-param-hide.json
+glm-4.7,litellm-api,pure-alias,3,36,36,0,0.0,1.0,0.0,0.0,PASS,glm-4.7-pure-alias.json
+llama-3.1-8b-instruct,vllm,alias,3,9,36,0,0.0,1.0,0.0,0.0,below_floor,llama-3.1-8b-instruct-alias.json
+llama3.1:8b-instruct-fp16,ollama,alias,1,3,12,0,0.0,1.0,0.0,0.0,below_floor,llama3.1_8b-instruct-fp16-alias.json
+m2.7,litellm-api,alias,1,8,12,3,0.375,0.625,0.0,0.7143,FAIL,m2.7-alias.json
+mistral-7b-instruct-v0.3,vllm,alias,3,6,36,3,0.5,0.25,0.0,1.0,below_floor,mistral-7b-instruct-v0.3-alias.json
+qwen2.5-7b-instruct,vllm,alias,3,33,36,9,0.2727,0.00391,0.0833,0.5833,FAIL,qwen2.5-7b-instruct-alias.json
+qwen2.5-7b-instruct,vllm,alias,1,0,0,0,0.0,,,,PASS,repair-llm-qwen2.5-7b-instruct.json
+qwen2.5-7b-instruct,vllm,param-hide,3,33,36,15,0.4545,6e-05,0.1818,0.75,FAIL,qwen2.5-7b-instruct-param-hide.json
+qwen2.5-7b-instruct,vllm,pure-alias,3,33,36,6,0.1818,0.50781,0.0,0.4412,FAIL,qwen2.5-7b-instruct-pure-alias.json
+qwen2.5:32b-instruct-q8_0,ollama,alias,1,12,12,0,0.0,1.0,0.0,0.0,PASS,qwen2.5_32b-instruct-q8_0-alias.json
+qwen2.5:32b-instruct-q8_0,ollama,param-hide,1,12,12,5,0.4167,0.0625,0.1667,0.6667,FAIL,qwen2.5_32b-instruct-q8_0-param-hide.json

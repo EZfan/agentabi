@@ -14,10 +14,18 @@
     "stable_failure": 3
   },
   "regression_rate": 0.2727,
+  "task_confusion": {
+    "stable_success": 8,
+    "regression": 3,
+    "improvement": 0,
+    "stable_failure": 1
+  },
+  "task_mcnemar_p": 0.25,
+  "task_permutation_p": 0.25387,
   "mcnemar_p": 0.00391,
   "rr_ci95": [
-    0.0571,
-    0.5556
+    0.0833,
+    0.5833
   ],
   "displacement": [
     {
@@ -31,14 +39,13 @@
       "new_tool": "lookup_customer",
       "old_tool": "get_customer",
       "count": 3,
-      "old_tool_success_runs": 7,
-      "weight": 0.429
+      "old_tool_success_runs": 6,
+      "weight": 0.5
     }
   ],
   "failures": {
     "baseline": [
-      "email-03",
-      "email-04"
+      "email-03"
     ],
     "candidate": [
       [
@@ -91,7 +98,8 @@
       ]
     ]
   },
-  "elapsed_s": 140.4,
+  "elapsed_s": 138.6,
+  "sham_perf": 0.0,
   "attribution": [
     {
       "mutation": {
@@ -111,48 +119,8 @@
         ]
       },
       "nrs": 1.0,
-      "counterfactual_perf": 0.75
-    }
-  ],
-  "repairs": [
-    {
-      "repair": {
-        "kind": "namespace",
-        "target": "lookup_customer",
-        "prefix": "legacy_",
-        "note": null,
-        "label": ""
-      },
-      "repaired_perf": 1.0,
-      "recovered_share": 1.3333,
-      "side_effect_failures": [],
-      "accepted": true
-    },
-    {
-      "repair": {
-        "kind": "quarantine",
-        "target": "lookup_customer",
-        "prefix": null,
-        "note": null,
-        "label": ""
-      },
-      "repaired_perf": 0.75,
-      "recovered_share": 1.0,
-      "side_effect_failures": [],
-      "accepted": true
-    },
-    {
-      "repair": {
-        "kind": "description_disambiguation",
-        "target": "lookup_customer",
-        "prefix": null,
-        "note": null,
-        "label": ""
-      },
-      "repaired_perf": 0.25,
-      "recovered_share": 0.3333,
-      "side_effect_failures": [],
-      "accepted": true
+      "nrs_sham": 1.0,
+      "counterfactual_perf": 1.0
     }
   ]
 }

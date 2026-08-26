@@ -84,16 +84,25 @@ def render_report(
         at.add_column("candidate perf", justify="right")
         at.add_column("reverted perf", justify="right")
         at.add_column("recovery (NRS)", justify="right")
+        at.add_column("NRS (sham-ctrl)", justify="right")
         for r in attribution.ranked:
             m = r.mutation
             label = m.name or m.target or m.source or "?"
+            nrs_sham = f"{r.nrs_sham:.2f}" if r.nrs_sham is not None else "—"
             at.add_row(
                 f"{m.kind.value}:{label}",
                 f"{r.candidate_perf:.1%}",
                 f"{r.counterfactual_perf:.1%}",
                 f"{r.nrs:.2f}",
+                nrs_sham,
             )
         console.print(at)
+        if attribution.sham_perf is not None:
+            console.print(
+                f"[dim]sham (candidate replay on regression tasks): "
+                f"{attribution.sham_perf:.1%} — recoveries beyond this are attributable "
+                f"to the intervention, not to re-rolling a stochastic agent[/dim]"
+            )
         culprit = attribution.primary_culprit
         if culprit:
             m = culprit.mutation

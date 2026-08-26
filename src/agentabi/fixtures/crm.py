@@ -301,10 +301,36 @@ def crm_harness(tasks: list[AgentABITask] | None = None) -> ExperimentHarness:
 
 # --------------------------------------------------------------------------
 # Demo candidate specs
+#
+# Naming note: `alias_candidate` is alias addition **with the email parameter
+# hidden** — a deliberately composite operator. For the clean factorial
+# (alias x schema) use `pure_alias_candidate` and `param_hide_candidate`;
+# `alias_candidate` = both factors at once (condition C3).
 # --------------------------------------------------------------------------
 
+
+def pure_alias_candidate() -> MutationSpec:
+    """Factor 'alias' alone: lookup_customer forwards to search_customer
+    with the *full* parameter surface — identical capability, different name
+    and description. Any regression here is pure tool-space competition."""
+    return MutationSpec(
+        label="candidate:pure-alias",
+        mutations=[
+            ToolMutation(
+                kind="alias_addition",
+                source="search_customer",
+                name="lookup_customer",
+                description="Look up customer information.",
+            )
+        ],
+    )
+
+
 def alias_candidate() -> MutationSpec:
-    """The canonical demo: add lookup_customer, an alias hiding the email filter."""
+    """The composite demo (factorial cell C3 = alias x schema): the alias
+    hides the email filter. Regressions here conflate competition with
+    capability asymmetry — pair with pure_alias_candidate and
+    param_hide_candidate to separate them."""
     return MutationSpec(
         label="candidate:alias",
         mutations=[

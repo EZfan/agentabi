@@ -1,0 +1,36 @@
+{
+  "model": "glm-4.7",
+  "endpoint": "http://127.0.0.1:13456/v1",
+  "candidate": "pure-alias",
+  "repetitions": 3,
+  "temperature": 0.0,
+  "baseline_success": 36,
+  "baseline_total": 36,
+  "candidate_success": 36,
+  "confusion": {
+    "stable_success": 36,
+    "regression": 0,
+    "improvement": 0,
+    "stable_failure": 0
+  },
+  "regression_rate": 0.0,
+  "task_confusion": {
+    "stable_success": 12,
+    "regression": 0,
+    "improvement": 0,
+    "stable_failure": 0
+  },
+  "task_mcnemar_p": 1.0,
+  "task_permutation_p": 1.0,
+  "mcnemar_p": 1.0,
+  "rr_ci95": [
+    0.0,
+    0.0
+  ],
+  "displacement": [],
+  "failures": {
+    "baseline": [],
+    "candidate": []
+  },
+  "elapsed_s": 187.8
+}

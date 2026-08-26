@@ -38,12 +38,18 @@ exactly those questions:
    metrics (regression rate, McNemar p-value, displacement share), not a
    mystery aggregate score.
 
-The core empirical claim it operationalizes:
+The core question it operationalizes:
 
-> **Agent capability is not monotonic in tool-space expansion.**
-> `C ⊂ C′` does not imply `Perf(C′) ≥ Perf(C)` — adding an *alias* of an
-> existing tool (identical backend functionality, different surface form)
-> can alone break tasks the agent used to solve.
+> **When an agent breaks after its toolchain evolves, can we detect the
+> behavioral breaking change, localize it to the responsible interface
+> delta, and verify a repair — before deployment?**
+
+This subsumes the non-monotonicity observation (`C ⊂ C′ ⇏ Perf(C′) ≥
+Perf(C)`), but detection is the entry point, not the contribution: the
+protocol separates *tool-space competition* (an added alias attracts
+selection) from *capability asymmetry* (the alias hides a parameter) via a
+2×2 factorial, attributes regressions to specific interface deltas through
+sham-controlled counterfactuals, and accepts repairs only by re-execution.
 
 ## Quickstart
 
@@ -70,12 +76,17 @@ space*, not a boolean. Aggregated from this repo's own experiments
  llama-3.1-8b / mistral-7b           —  (below competence floor)
 ```
 
-Use as a GitHub Action (behavioral compatibility gate on your MCP PRs):
+GitHub Action — currently runs the **built-in CRM fixture gate** (installs
+AgentABI, executes the paired protocol on the fixture, fails the job when
+the gate trips and uploads the report). Running the gate against *your own*
+MCP server / task set is done through the Python API today; a YAML-driven
+generic action (`baseline/candidate/tasks/runner/evaluator`) is on the
+roadmap.
 
 ```yaml
 - uses: EZfan/agentabi@main
   with:
-    candidate: alias
+    candidate: alias          # fixture scenario: pure-alias | alias | param-hide | ...
     max-regression-rate: "0.02"
     repair: "true"
 ```
@@ -196,12 +207,15 @@ src/agentabi/
 
 ## Status
 
-v0.1 — behavioral diff working end-to-end; **Week-1 GO/NO-GO passed on real
-LLM runners** (see [docs/week1-results.md](docs/week1-results.md)): adding a
-functionally-identical alias regresses GLM-4.7 (RR 22.2%, McNemar p = 0.0078,
-NRS = 1.0) **and reproduces fully locally on Qwen2.5-7B via vLLM with a pinned
-seed** (RR 25%, p = 0.0078), while Qwen2.5-32B is robust to the alias but
-breaks under parameter hiding (RR 41.7%) — compatibility is a property of
+v0.1 — behavioral diff working end-to-end on real LLM runners. **Corrected
+protocol (2026-08-26)** after an internal methodology review: the original
+`alias` experiment confounded alias addition with parameter hiding, and its
+rep-level p-values were pseudoreplicated. The factorial rerun
+([results](docs/week1-results.md)) shows: **pure alias addition does not
+significantly harm GLM-4.7 (0/36 flips) or Qwen2.5-7B (churn, task p = 1.0);
+the schema deficit drives the harm (task p = 0.0625); deficit placement
+modulates exposure; and sham-controlled attribution confirms the recoveries
+are real (NRS_sham = 1.0)**. Compatibility remains a property of
 (model, change), not of the change alone.
 
 | Milestone | Contents | Status |

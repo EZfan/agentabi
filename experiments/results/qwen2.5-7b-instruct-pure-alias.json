@@ -1,0 +1,95 @@
+{
+  "model": "qwen2.5-7b-instruct",
+  "endpoint": "http://127.0.0.1:8100/v1",
+  "candidate": "pure-alias",
+  "repetitions": 3,
+  "temperature": 0.0,
+  "baseline_success": 33,
+  "baseline_total": 36,
+  "candidate_success": 30,
+  "confusion": {
+    "stable_success": 27,
+    "regression": 6,
+    "improvement": 3,
+    "stable_failure": 0
+  },
+  "regression_rate": 0.1818,
+  "task_confusion": {
+    "stable_success": 9,
+    "regression": 2,
+    "improvement": 1,
+    "stable_failure": 0
+  },
+  "task_mcnemar_p": 1.0,
+  "task_permutation_p": 0.75182,
+  "mcnemar_p": 0.50781,
+  "rr_ci95": [
+    0.0,
+    0.4412
+  ],
+  "displacement": [
+    {
+      "new_tool": "lookup_customer",
+      "old_tool": "get_customer",
+      "count": 3,
+      "old_tool_success_runs": 7,
+      "weight": 0.429
+    },
+    {
+      "new_tool": "lookup_customer",
+      "old_tool": "search_customer",
+      "count": 3,
+      "old_tool_success_runs": 24,
+      "weight": 0.125
+    }
+  ],
+  "failures": {
+    "baseline": [
+      "email-03",
+      "email-04"
+    ],
+    "candidate": [
+      [
+        "email-02",
+        ""
+      ],
+      [
+        "email-02",
+        ""
+      ],
+      [
+        "email-02",
+        ""
+      ],
+      [
+        "name-02",
+        ""
+      ],
+      [
+        "name-02",
+        ""
+      ],
+      [
+        "name-02",
+        ""
+      ]
+    ]
+  },
+  "elapsed_s": 157.9,
+  "sham_perf": 0.0,
+  "attribution": [
+    {
+      "mutation": {
+        "kind": "alias_addition",
+        "target": null,
+        "source": "search_customer",
+        "name": "lookup_customer",
+        "description": "Look up customer information.",
+        "params": []
+      },
+      "nrs": 1.0,
+      "nrs_sham": 1.0,
+      "counterfactual_perf": 1.0
+    }
+  ]
+}

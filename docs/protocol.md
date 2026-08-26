@@ -35,25 +35,35 @@ Each (task, repetition) pair falls into exactly one cell:
 
 ## Significance and uncertainty
 
-- **Exact McNemar** on the discordant counts `(b, c)`:
-  `p = 2 · Σ_{i≤min(b,c)} C(n, i) / 2ⁿ` with `n = b + c`.
-- **Bootstrap CI for RR** — percentile bootstrap over task-level resampling
-  (clustered by task id so repetitions of one task stay together), default
-  2000 resamples.
+**The experimental unit is the task.** With repetitions, repeated trials of
+the same task are within-task measurements — treating them as independent
+(pseudoreplication) inflates significance. All inferential statistics are
+computed on task-level summaries:
+
+- a task's outcome under a condition is the *majority* over its repetitions
+  (ties count as failure)
+- **Exact McNemar** runs on the task-level confusion table
+- a **sign-flip permutation test** runs on the task-level success-rate
+  differences `d_i = p_i^(1) − p_i^(0)`
+- **Bootstrap CI for RR** resamples tasks (clusters), not trials
+
+Replication-level rates remain useful as *descriptive* numbers but are never
+used for significance.
 
 ## Tool displacement (interference edges)
 
-For each regression pair, find the first trajectory step where baseline and
-candidate differ; over the prefixes up to that step:
+For each regression pair, align the two tool-call sequences positionally and
+take the first index where the tool names differ:
 
 ```
-gained = tools(candidate) − tools(baseline)
-lost   = tools(baseline) − tools(candidate)
-edge   gained → lost, weight = N(gained, lost | regression) / N(lost | baseline success)
+edge  new_tool → old_tool,  weight = N(new at divergence | regression)
+                                            / N(old | baseline success)
 ```
 
-The weight reads as "the share of the old tool's successful usage that the
-new tool displaced" — the edge weight of the interference graph.
+Baseline actions *after* the divergence are reported separately as
+**omitted downstream actions** — a failing run never reached them; they are
+consequences, not displacements. (An earlier prefix set-difference version
+conflated the two and produced spurious edges.)
 
 ## Counterfactual attribution
 
@@ -65,10 +75,29 @@ NRS(δ)      = Recovery(δ) / (Perf(C₀) − Perf(C₁))
 ```
 
 `Perf` is the success rate over **regression tasks only** (re-run from
-scratch with fresh state). `NRS ∈ [0, 1]` reads as "fraction of the observed
-regression recovered by reverting this single change". With multiple changes,
-**ddmin** (Zeller-style delta debugging) finds a 1-minimal subset `Δ*` that
-still reproduces the regression, using real experiments as the predicate.
+scratch with fresh state). **NRS is not bounded to [0, 1]**: NRS > 1
+(over-recovery) occurs when the reverted condition outperforms the original
+baseline — typically a signature of stochastic replay, which the sham
+control below quantifies. With multiple changes, **ddmin** (Zeller-style
+delta debugging) finds a 1-minimal subset `Δ*` that still reproduces the
+regression, using real experiments as the predicate.
+
+### Sham control
+
+Regression tasks are selected from one candidate run, so a stochastic agent
+recovers some of them on *any* re-roll (regression to the mean +
+post-selection). AgentABI therefore also runs a **sham counterfactual**: the
+*unchanged* candidate re-executed on the regression tasks (`C₁ replay`), and
+reports
+
+```
+Recovery_sham(δ) = Perf(C₁ − δ) − Perf(C₁ replay)
+NRS_sham(δ)      = Recovery_sham(δ) / (Perf(C₀) − Perf(C₁ replay))
+```
+
+Recovery beyond the sham is attributable to the intervention itself. With
+deterministic runners the sham reproduces the original candidate perf and
+both measures coincide.
 
 **Honesty note.** This is *experimental attribution* under a paired
 intervention protocol — strong evidence, but not statistical causal

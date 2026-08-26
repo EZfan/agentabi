@@ -37,6 +37,7 @@ from agentabi.fixtures.crm import (  # noqa: E402
     crm_harness,
     description_drift_candidate,
     param_hide_candidate,
+    pure_alias_candidate,
     removal_candidate,
 )
 from agentabi.metrics.displacement import displacement_edges  # noqa: E402
@@ -46,6 +47,7 @@ from agentabi.overlay.mutations import MutationSpec  # noqa: E402
 from agentabi.runtime.openai_runner import OpenAIRunner  # noqa: E402
 
 CANDIDATES = {
+    "pure-alias": pure_alias_candidate,
     "alias": alias_candidate,
     "param-hide": param_hide_candidate,
     "removal": removal_candidate,
@@ -92,6 +94,13 @@ async def run_experiment(
 
     pairs = pair_runs(baseline, candidate)
     cm = confusion(pairs)
+    from agentabi.metrics.statistics import (
+        mcnemar_task_level,
+        paired_permutation_test,
+        task_confusion,
+    )
+
+    task_cm = task_confusion(baseline, candidate)
     result = {
         "model": model,
         "endpoint": endpoint,
@@ -103,6 +112,13 @@ async def run_experiment(
         "candidate_success": sum(1 for r in candidate if r.success),
         "confusion": cm.model_dump(),
         "regression_rate": round(regression_rate(pairs), 4),
+        # task-level (majority) inferential statistics — the unit is the task
+        "task_confusion": task_cm.model_dump(),
+        "task_mcnemar_p": round(mcnemar_task_level(baseline, candidate), 5),
+        "task_permutation_p": round(
+            paired_permutation_test(baseline, candidate, n_perm=10000), 5
+        ),
+        # deprecated rep-level p, kept for continuity with older result files
         "mcnemar_p": round(mcnemar_p(pairs), 5),
         "rr_ci95": [round(x, 4) for x in bootstrap_rr_ci(pairs, n_boot=2000)],
         "displacement": [e.model_dump() | {"weight": round(e.weight, 3)} for e in displacement_edges(pairs)],
@@ -120,12 +136,14 @@ async def run_experiment(
     if cm.regression > 0:
         report = await attribute_regressions(
             harness, baseline=baseline, candidate_spec=candidate_spec, candidate=candidate,
-            repetitions=reps,
+            repetitions=reps, sham=True,
         )
+        result["sham_perf"] = report.sham_perf
         result["attribution"] = [
             {
                 "mutation": r.mutation.model_dump(mode="json"),
                 "nrs": r.nrs,
+                "nrs_sham": r.nrs_sham,
                 "counterfactual_perf": r.counterfactual_perf,
             }
             for r in report.ranked
