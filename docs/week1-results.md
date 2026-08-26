@@ -62,6 +62,15 @@ proposed against the alias interference and **verified by re-execution**
 | quarantine (`lookup_customer` off) | **100% recovered, ACCEPT** | **100% recovered, ACCEPT** | none |
 | namespace → `legacy_lookup_customer` | 0% recovered, REJECT | **133% recovered, ACCEPT** | none |
 | description disambiguation (steering note) | 0% recovered, REJECT | 33% recovered, ACCEPT | none |
+| disclosure (hidden from initial view, loadable) | **100% recovered, ACCEPT** | 50% recovered, ACCEPT (k=1) | none |
+| LLM-proposed descriptions (3 candidates) | — | 1 accepted (50%), **2 rejected** | none |
+
+The last two rows are the v0.3 additions. Disclosure is "quarantine but
+loadable": the scripted runner never asks for more tools so it recovers
+fully, while the LLM sometimes calls `load_more_tools` and picks the alias
+anyway — 50%. The LLM-proposal row shows the contract working as designed:
+the model wrote three candidate descriptions and the benchmark empirically
+rejected two of them; the accepted one recovered half the regressions.
 
 The same repair menu scores completely differently across runtimes: the
 scripted resolver matches tool *names*, so a namespace prefix changes nothing

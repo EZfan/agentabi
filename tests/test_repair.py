@@ -62,7 +62,7 @@ def test_description_repair_on_backend_tool_requires_note():
 def test_default_repairs_menu_for_alias_candidate():
     repairs = default_repairs_for(alias_candidate())
     kinds = [r.kind.value for r in repairs]
-    assert kinds == ["quarantine", "namespace", "description_disambiguation"]
+    assert kinds == ["quarantine", "namespace", "description_disambiguation", "disclosure"]
 
 
 async def test_repaired_overlays_expose_expected_views():
@@ -152,6 +152,6 @@ async def test_verify_repairs_menu_sorted_by_recovery(harness):
     reports = await verify_repairs(
         harness, baseline=baseline, candidate_spec=spec, candidate=candidate
     )
-    assert len(reports) == 3
+    assert len(reports) == 4
     shares = [r.recovered_share for r in reports]
     assert shares == sorted(shares, reverse=True)

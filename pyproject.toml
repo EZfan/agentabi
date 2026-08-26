@@ -42,6 +42,10 @@ dev = [
     "pytest-asyncio>=0.24",
     "ruff>=0.6",
 ]
+langgraph = [
+    "langgraph>=1.0",
+    "langchain-openai>=0.3",
+]
 
 [project.scripts]
 agentabi = "agentabi.cli:app"

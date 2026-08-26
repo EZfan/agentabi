@@ -58,6 +58,7 @@ class ExperimentHarness:
         condition: Condition | str = Condition.candidate,
         tasks: list[AgentABITask] | None = None,
         repetitions: int = 1,
+        session_policy: Any | None = None,
     ) -> list[RunResult]:
         tasks = tasks if tasks is not None else self.fixture.tasks
         results: list[RunResult] = []
@@ -65,7 +66,7 @@ class ExperimentHarness:
             runner = self.runner_factory(task)
             for rep in range(repetitions):
                 results.append(
-                    await self._run_once(task, runner, spec, condition, rep)
+                    await self._run_once(task, runner, spec, condition, rep, session_policy)
                 )
         return results
 
@@ -76,6 +77,7 @@ class ExperimentHarness:
         spec: MutationSpec,
         condition: Condition | str,
         rep: int,
+        session_policy: Any | None = None,
     ) -> RunResult:
         backend = self.fixture.backend_factory()
         if hasattr(backend, "__await__"):
@@ -87,6 +89,11 @@ class ExperimentHarness:
             async with Client(overlay) as client:
                 session = McpToolSession(client)
                 await session.refresh()
+                if session_policy is not None:
+                    from agentabi.runtime.disclosure import DisclosingSession
+
+                    session = DisclosingSession(session, session_policy)
+                    await session.refresh()
                 agent_run = await runner.run(task.prompt, session)
         except Exception as exc:  # noqa: BLE001 - one bad attempt must not kill the experiment
             from agentabi.runtime.protocol import AgentRun

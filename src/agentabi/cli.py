@@ -168,6 +168,7 @@ def envelope(
     epsilon: float = typer.Option(0.05, help="Envelope threshold: max allowed RR"),
     floor: float = typer.Option(0.5, help="Baseline competence floor"),
     markdown: Path | None = typer.Option(None, help="Write markdown envelope here"),
+    csv_out: Path | None = typer.Option(None, "--csv", help="Write flat CSV envelope here"),
 ):
     """Aggregate paired-experiment results into the compatibility envelope."""
     from agentabi.envelope.model import build_envelope
@@ -181,6 +182,9 @@ def envelope(
     if markdown:
         markdown.write_text(envelope_markdown(env))
         console.print(f"[dim]markdown envelope written to {markdown}[/dim]")
+    if csv_out:
+        csv_out.write_text(env.to_csv())
+        console.print(f"[dim]csv envelope written to {csv_out}[/dim]")
 
 
 @app.command()

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 from fastmcp import FastMCP
 
@@ -30,3 +32,12 @@ def build_tiny_backend() -> FastMCP:
 @pytest.fixture
 def tiny_backend() -> FastMCP:
     return build_tiny_backend()
+
+
+@pytest.fixture
+def crm_endpoint_or_skip(request):
+    """Skip live-endpoint tests unless AGENTABI_TEST_ENDPOINT is set."""
+    endpoint = os.environ.get("AGENTABI_TEST_ENDPOINT")
+    if not endpoint:
+        pytest.skip("set AGENTABI_TEST_ENDPOINT to run live adapter tests")
+    return endpoint

@@ -36,6 +36,7 @@ class RepairKind(StrEnum):
     quarantine = "quarantine"
     namespace = "namespace"
     description_disambiguation = "description_disambiguation"
+    disclosure = "disclosure"
 
 
 class RepairSpec(BaseModel):
@@ -43,6 +44,7 @@ class RepairSpec(BaseModel):
     target: str  # tool name as the agent sees it in the candidate catalog
     prefix: str | None = None  # namespace only
     note: str | None = None  # description_disambiguation only
+    replace_description: bool = False  # note replaces instead of appending
     label: str = ""
 
     def display_name(self) -> str:
@@ -54,7 +56,17 @@ def _alias_mutations(spec: MutationSpec, target: str) -> list[ToolMutation]:
 
 
 def apply_repair(candidate_spec: MutationSpec, repair: RepairSpec) -> MutationSpec:
-    """Return a new spec implementing `repair` on top of `candidate_spec`."""
+    """Return a new spec implementing `repair` on top of `candidate_spec`.
+
+    For ``disclosure`` the spec is returned unchanged — disclosure is a
+    runtime catalog policy (hide the tool from the agent's initial view,
+    keep it loadable), applied by the verification harness, not a spec
+    transformation.
+    """
+    if repair.kind is RepairKind.disclosure:
+        return candidate_spec.model_copy(
+            update={"label": f"{candidate_spec.label}+disclosure:{repair.target}"}
+        )
     if repair.kind is RepairKind.quarantine:
         aliases = _alias_mutations(candidate_spec, repair.target)
         if aliases:
@@ -95,15 +107,17 @@ def apply_repair(candidate_spec: MutationSpec, repair: RepairSpec) -> MutationSp
         for m in candidate_spec.mutations:
             if m in _alias_mutations(candidate_spec, repair.target):
                 handled = True
-                merged = (m.description or "").rstrip()
-                merged = f"{merged} {note}".strip() if merged else note
+                if repair.replace_description:
+                    merged = note
+                else:
+                    merged = (m.description or "").rstrip()
+                    merged = f"{merged} {note}".strip() if merged else note
                 mutations.append(m.model_copy(update={"description": merged}))
             else:
                 mutations.append(m)
         if not handled:
-            # backend tool: append a note-only description update. We cannot
-            # know the current description at spec level, so the caller must
-            # supply the full text via `note` in this case.
+            # backend tool: we cannot know the current description at spec
+            # level, so the caller must supply the full text via `note`.
             if repair.note is None:
                 msg = (
                     "description_disambiguation on a backend tool requires an "
@@ -129,4 +143,5 @@ def default_repairs_for(spec: MutationSpec) -> list[RepairSpec]:
             repairs.append(RepairSpec(kind="quarantine", target=m.name))
             repairs.append(RepairSpec(kind="namespace", target=m.name, prefix="legacy_"))
             repairs.append(RepairSpec(kind="description_disambiguation", target=m.name))
+            repairs.append(RepairSpec(kind="disclosure", target=m.name))
     return repairs

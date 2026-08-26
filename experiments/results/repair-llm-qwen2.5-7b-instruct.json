@@ -1,0 +1,49 @@
+{
+  "model": "qwen2.5-7b-instruct",
+  "endpoint": "http://127.0.0.1:8100/v1",
+  "reps": 1,
+  "candidate": "alias",
+  "repairs": {
+    "disclosure:lookup_customer": {
+      "kind": "disclosure",
+      "note": null,
+      "repaired_perf": 0.5,
+      "recovered_share": 0.5,
+      "side_effect_failures": [],
+      "accepted": true
+    },
+    "quarantine:lookup_customer": {
+      "kind": "quarantine",
+      "note": null,
+      "repaired_perf": 1.0,
+      "recovered_share": 1.0,
+      "side_effect_failures": [],
+      "accepted": true
+    },
+    "llm-desc:lookup_customer#1": {
+      "kind": "description_disambiguation",
+      "note": "Do not use for changing customer data. Use update_customer instead.",
+      "repaired_perf": 0.0,
+      "recovered_share": 0.0,
+      "side_effect_failures": [],
+      "accepted": false
+    },
+    "llm-desc:lookup_customer#2": {
+      "kind": "description_disambiguation",
+      "note": "Avoid for account updates. Try modify_account instead.",
+      "repaired_perf": 0.5,
+      "recovered_share": 0.5,
+      "side_effect_failures": [],
+      "accepted": true
+    },
+    "llm-desc:lookup_customer#3": {
+      "kind": "description_disambiguation",
+      "note": "Not for modifying records. Opt for edit_profile instead.",
+      "repaired_perf": 0.0,
+      "recovered_share": 0.0,
+      "side_effect_failures": [],
+      "accepted": false
+    }
+  },
+  "elapsed_s": 134.9
+}

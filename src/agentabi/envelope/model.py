@@ -75,6 +75,23 @@ class CompatibilityEnvelope(BaseModel):
     def in_envelope(self) -> list[EnvelopeCell]:
         return [c for c in self.cells if c.verdict(self.epsilon, self.floor) == "PASS"]
 
+    def to_csv(self) -> str:
+        """Flat CSV export: one row per cell, verdicts included."""
+        lines = [
+            "model,runtime,candidate,k,baseline_success,baseline_total,"
+            "regressions,regression_rate,mcnemar_p,rr_ci_lo,rr_ci_hi,verdict,source"
+        ]
+        for c in sorted(self.cells, key=lambda x: (x.model, x.candidate)):
+            lo = f"{c.rr_ci95[0]}" if len(c.rr_ci95) > 0 else ""
+            hi = f"{c.rr_ci95[1]}" if len(c.rr_ci95) > 1 else ""
+            lines.append(
+                f"{c.model},{c.runtime},{c.candidate},{c.repetitions},"
+                f"{c.baseline_success},{c.baseline_total},{c.regressions},"
+                f"{c.regression_rate},{c.mcnemar_p if c.mcnemar_p is not None else ''},"
+                f"{lo},{hi},{c.verdict(self.epsilon, self.floor)},{c.source}"
+            )
+        return "\n".join(lines) + "\n"
+
     def matrix(self) -> list[list[str]]:
         """(model × candidate) grid of verdicts for display."""
         return [

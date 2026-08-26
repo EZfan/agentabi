@@ -49,13 +49,14 @@ async def backend_tool_names(backend: Backend) -> list[str]:
 
 
 def _arg_config(pm: ParamMutation) -> ArgTransformConfig:
-    return ArgTransformConfig(
-        name=pm.new_name,
-        description=pm.description,
-        hide=True if pm.kind == "hide" else None,
-        required=True if pm.kind == "require" else None,
-        default=pm.default,
-    )
+    kwargs: dict = {"name": pm.new_name, "description": pm.description}
+    if pm.default is not None:
+        kwargs["default"] = pm.default
+    if pm.kind == "hide":
+        kwargs["hide"] = True
+    elif pm.kind == "require":
+        kwargs["required"] = True
+    return ArgTransformConfig(**kwargs)
 
 
 async def build_overlay(backend: Backend, spec: MutationSpec) -> FastMCP:

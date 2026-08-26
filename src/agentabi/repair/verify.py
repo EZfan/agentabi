@@ -55,11 +55,20 @@ async def verify_repair(
     baseline_perf = success_rate([r for r in baseline if r.task_id in reg_ids])
     candidate_perf = success_rate([r for r in candidate if r.task_id in reg_ids])
 
-    from agentabi.repair.repairs import apply_repair
+    from agentabi.repair.repairs import RepairKind, apply_repair
 
     repaired_spec = apply_repair(candidate_spec, repair)
+    session_policy = None
+    if repair.kind is RepairKind.disclosure:
+        from agentabi.runtime.disclosure import DisclosurePolicy
+
+        session_policy = DisclosurePolicy(hidden=[repair.target])
     repaired_reg = await harness.run_spec(
-        repaired_spec, condition="counterfactual", tasks=reg_tasks, repetitions=repetitions
+        repaired_spec,
+        condition="counterfactual",
+        tasks=reg_tasks,
+        repetitions=repetitions,
+        session_policy=session_policy,
     )
     repaired_perf = success_rate(repaired_reg) if repaired_reg else candidate_perf
     gap = baseline_perf - candidate_perf
@@ -76,6 +85,7 @@ async def verify_repair(
             condition="counterfactual",
             tasks=side_tasks,
             repetitions=repetitions,
+            session_policy=session_policy,
         )
         side_effects = sorted({r.task_id for r in repaired_full if not r.success})
 

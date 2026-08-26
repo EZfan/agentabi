@@ -88,12 +88,20 @@ Verdicts come from the primitive metrics directly. There is intentionally
 ## Repair verification
 
 Repairs are *interventions on the candidate catalog* that try to recover
-regressions without reverting the evolution. v0.1 ships three deterministic
-operators:
+regressions without reverting the evolution. v0.3 ships four operators:
 
 - ``quarantine`` — disable the interfering tool
 - ``namespace`` — rename with a discouraging prefix (``legacy_``)
-- ``description_disambiguation`` — append a steering note to its description
+- ``description_disambiguation`` — replace or append a steering description
+- ``disclosure`` — hide the tool from the agent's initial view but keep it
+  loadable via a synthetic ``load_more_tools`` meta tool (progressive
+  disclosure as a client-side catalog policy; the transport still accepts
+  hidden tools, the agent just is not shown them)
+
+Additionally, **LLM-proposed description repairs** follow the strict
+contract: a model *proposes* candidate replacement descriptions
+(:mod:`agentabi.repair.llm_proposals`), and every proposal goes through the
+same empirical verification. The LLM never judges whether its own fix works.
 
 A repair is **accepted** only if it passes two empirical checks:
 
@@ -104,10 +112,11 @@ A repair is **accepted** only if it passes two empirical checks:
    repaired catalog breaks none of them (catches over-firing quarantines).
 
 The check is runtime-relative, and this is the point: for the CRM alias
-interference, the scripted resolver accepts only quarantine (namespace and
-description repairs score 0 — it matches names, not semantics), while
-Qwen2.5-7B accepts namespace at 133% recovery (it understands "legacy") and
-description at 33%. Repairs are never assumed — they are re-executed.
+interference, the scripted resolver accepts only quarantine and disclosure
+(namespace and description repairs score 0 — it matches names, not
+semantics), while Qwen2.5-7B accepts namespace at 133% recovery (it
+understands "legacy") and description at 33%. Repairs are never assumed —
+they are re-executed.
 
 ## Planned: compatibility envelope
 

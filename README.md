@@ -211,9 +211,9 @@ breaks under parameter hiding (RR 41.7%) — compatibility is a property of
 | v0.2 | GitHub Action (`action.yml`, `--strict` gate), repair verification CLI | ✅ |
 | v0.2+ | repair engine: quarantine / namespace / description + empirical acceptance | ✅ [protocol](docs/protocol.md#repair-verification) |
 | v0.2+ | compatibility envelope aggregation (`agentabi envelope`), HTML interference-graph report | ✅ |
-| v0.2.x | MCP-Atlas external validity (blocked: needs Docker access), envelope UI | planned |
-| v0.3 | progressive disclosure, LLM-proposed repairs, envelope export formats | planned |
-| v0.4 | Agent-Diff sandbox, more runtimes (MAF, LangGraph) | planned |
+| v0.3 | progressive disclosure repair, LLM-proposed description repairs (benchmark-verified), envelope CSV export, LangGraph runtime adapter | ✅ |
+| v0.3.x | MCP-Atlas / Agent-Diff sandboxes, MAF adapter | ⛔ blocked on environment — see [docs/blocked.md](docs/blocked.md) |
+| v0.4 | TAU2 adapter, more runtimes, real historical MCP releases | planned |
 
 See [docs/protocol.md](docs/protocol.md) for metric definitions and
 [NON_GOALS.md](NON_GOALS.md) for what AgentABI deliberately is not.
