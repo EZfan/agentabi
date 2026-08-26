@@ -71,6 +71,26 @@ the baseline gap) and the steering note partially redirects it. Repairs are
 runtime-relative — which is exactly why AgentABI verifies them by
 re-execution instead of trusting the operator's intent.
 
+## Compatibility envelope (ε = 5%)
+
+Aggregated via `agentabi envelope --results-dir experiments/results`
+(full matrix with cell detail: `experiments/results/envelope.md`):
+
+```
+ model                  runtime      alias  description-drift  param-hide
+ glm-4.7                litellm-api  22%*        0%              50%*
+ qwen2.5-7b-instruct    vllm         27%*                       45%
+ qwen2.5:32b-instruct   ollama        0%                        42%
+ m2.7                   litellm-api   38%
+ llama-3.1-8b / mistral-7b           —  (below competence floor)
+```
+
+Reading: *inside* the envelope at ε = 5% are (GLM-4.7, description-drift),
+(Qwen2.5-32B, alias), and the below-floor cells are undefined — meaning the
+same `alias` change is compatible with one Qwen model and not with another,
+and no model in the matrix tolerates `param-hide`. "Is this server change
+compatible?" has no model-independent answer; the envelope is the answer.
+
 ## Findings
 
 1. **The core hypothesis holds on real models.** `C ⊂ C′ ⇏ Perf(C′) ≥ Perf(C)`.

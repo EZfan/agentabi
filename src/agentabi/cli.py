@@ -112,6 +112,9 @@ def demo(
     markdown: Path | None = typer.Option(
         None, help="Write a markdown report to this path"
     ),
+    html_out: Path | None = typer.Option(
+        None, "--html", help="Write a self-contained HTML report (interference graph)"
+    ),
 ):
     """Run the built-in CRM demo end-to-end (no API key required)."""
     if candidate not in CANDIDATES:
@@ -139,8 +142,45 @@ def demo(
         )
         markdown.write_text(md)
         console.print(f"[dim]markdown report written to {markdown}[/dim]")
+    if html_out:
+        from agentabi.report.html import render_html_report
+
+        html_out.write_text(
+            render_html_report(
+                title=f"CRM demo / {cand_spec.label}",
+                changes=changes,
+                pairs=pairs,
+                attribution=attribution,
+                repair_reports=repair_reports,
+                max_regression_rate=max_regression_rate,
+            )
+        )
+        console.print(f"[dim]html report written to {html_out}[/dim]")
     if strict and regression_rate(pairs) > max_regression_rate:
         raise typer.Exit(1)
+
+
+@app.command()
+def envelope(
+    results_dir: Path = typer.Option(
+        ..., help="Directory of week1 result JSONs (experiments/results)"
+    ),
+    epsilon: float = typer.Option(0.05, help="Envelope threshold: max allowed RR"),
+    floor: float = typer.Option(0.5, help="Baseline competence floor"),
+    markdown: Path | None = typer.Option(None, help="Write markdown envelope here"),
+):
+    """Aggregate paired-experiment results into the compatibility envelope."""
+    from agentabi.envelope.model import build_envelope
+    from agentabi.envelope.render import envelope_markdown, render_envelope_terminal
+
+    env = build_envelope(results_dir, epsilon=epsilon, floor=floor)
+    if not env.cells:
+        typer.secho(f"no result JSONs found in {results_dir}", fg="red", err=True)
+        raise typer.Exit(2)
+    render_envelope_terminal(env)
+    if markdown:
+        markdown.write_text(envelope_markdown(env))
+        console.print(f"[dim]markdown envelope written to {markdown}[/dim]")
 
 
 @app.command()

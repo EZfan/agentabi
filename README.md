@@ -52,6 +52,22 @@ pip install -e ".[dev]"
 agentabi demo                       # full protocol on the built-in CRM fixture
 agentabi demo --candidate removal   # try param-hide / removal / description-drift
 agentabi demo --repair --strict     # + repair verification; exit 1 on gate FAIL
+agentabi demo --html report.html    # self-contained HTML report (interference graph)
+agentabi envelope --results-dir experiments/results --epsilon 0.05
+                                    # aggregate runs into the compatibility envelope
+```
+
+The **compatibility envelope** is the headline artifact: `E(ε) = {(model,
+runtime, change) : RR ≤ ε}` — compatibility is a *region in configuration
+space*, not a boolean. Aggregated from this repo's own experiments
+(`experiments/results/envelope.md`):
+
+```
+ model                  runtime      alias  description-drift  param-hide
+ glm-4.7                litellm-api  22%*        0%              50%*
+ qwen2.5-7b-instruct    vllm         27%*                       45%
+ qwen2.5:32b-instruct   ollama        0%                        42%
+ llama-3.1-8b / mistral-7b           —  (below competence floor)
 ```
 
 Use as a GitHub Action (behavioral compatibility gate on your MCP PRs):
@@ -194,8 +210,9 @@ breaks under parameter hiding (RR 41.7%) — compatibility is a property of
 | v0.1+ | Week-1 LLM experiments (GO), experiment CLI | ✅ [results](docs/week1-results.md) |
 | v0.2 | GitHub Action (`action.yml`, `--strict` gate), repair verification CLI | ✅ |
 | v0.2+ | repair engine: quarantine / namespace / description + empirical acceptance | ✅ [protocol](docs/protocol.md#repair-verification) |
-| v0.2.x | MCP-Atlas external validity, interference graph UI, envelope UI | planned |
-| v0.3 | progressive disclosure, LLM-proposed repairs, compatibility envelope export | planned |
+| v0.2+ | compatibility envelope aggregation (`agentabi envelope`), HTML interference-graph report | ✅ |
+| v0.2.x | MCP-Atlas external validity (blocked: needs Docker access), envelope UI | planned |
+| v0.3 | progressive disclosure, LLM-proposed repairs, envelope export formats | planned |
 | v0.4 | Agent-Diff sandbox, more runtimes (MAF, LangGraph) | planned |
 
 See [docs/protocol.md](docs/protocol.md) for metric definitions and
